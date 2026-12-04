@@ -1,0 +1,45 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Group helpers (Setup lead 2418986) ----------
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isAdmin() {
+      return signedIn()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+    // Owner uid of a shop. Use this in your feature rule, never your own uid.
+    function shopOwner(shopId) {
+      return get(/databases/$(database)/documents/vendors/$(shopId)).data.ownerUid;
+    }
+
+    // ---------- Users and roles ----------
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.role == 'student';
+      allow update, delete: if isAdmin();
+    }
+
+    // ---------- Shops (vendors) ----------
+    match /vendors/{shopId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (signedIn() && request.auth.uid == shopOwner(shopId)
+            && request.resource.data.ownerUid == resource.data.ownerUid);
+
+      match /menu/{itemId} {
+        allow read: if true;
+        allow write: if isAdmin()
+          || (signedIn() && request.auth.uid == shopOwner(shopId));
+      }
+    }
+
+    // ---------- Member feature rules go below this line ----------
+    // Each block starts with: // Feature: <name> - owner <matric>
+
+  }
+}
