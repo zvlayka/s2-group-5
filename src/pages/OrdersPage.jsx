@@ -5,23 +5,30 @@ function OrdersPage() {
   const { orders } = useCart()
 
   if (orders.length === 0) {
-    return <p className="muted">No orders yet. <Link to="/">Browse vendors</Link>.</p>
+    return (
+      <section>
+        <h2 className="section-title">My orders</h2>
+        <p className="muted">No orders yet. <Link to="/">Browse vendors</Link></p>
+      </section>
+    )
   }
 
   return (
     <section>
-      <h2>My orders</h2>
-      {orders.map((order) => (
-        <div key={order.id} className="card">
-          <p><strong>{order.name}</strong> · Mahallah {order.mahallah} · pickup {order.pickupTime}</p>
-          <ul>
-            {order.lines.map((line) => (
-              <li key={line.item.id}>{line.qty} × {line.item.name}</li>
-            ))}
-          </ul>
-          <p className="cart-total">Total: RM {order.total.toFixed(2)}</p>
-        </div>
-      ))}
+      <h2 className="section-title">My orders</h2>
+      <ul className="order-list">
+        {orders.map((order) => (
+          <li key={order.id} className="card">
+            <p className="cart-name">
+              Pickup {order.pickupTime} · Mahallah {order.mahallah}
+            </p>
+            <p className="muted">
+              {order.lines.map((l) => `${l.qty}× ${l.item.name}`).join(', ')}
+            </p>
+            <p className="price">RM {order.total.toFixed(2)}</p>
+          </li>
+        ))}
+      </ul>
     </section>
   )
 }

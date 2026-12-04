@@ -1,48 +1,33 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react'
 
+// Custom hook that hides the fetch / loading / error logic from Week 3 behind one call.
 export function useVendors() {
-  const [vendors, setVendors] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [reloadKey, setReloadKey] = useState(0);
+  const [vendors, setVendors] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState(null)
+  const [reloadKey, setReloadKey] = useState(0)
 
   useEffect(() => {
-    const controller = new AbortController();
+    const controller = new AbortController()
+    setLoading(true)
+    setError(null)
 
-    async function loadVendors() {
-      setLoading(true);
-      setError(null);
+    fetch('/api/vendors.json', { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        return res.json()
+      })
+      .then(setVendors)
+      .catch((err) => {
+        if (err.name !== 'AbortError') setError(err.message)
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false)
+      })
 
-      try {
-        const response = await fetch("/api/vendors.json", {
-          signal: controller.signal,
-        });
+    return () => controller.abort()
+  }, [reloadKey])
 
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-
-        const data = await response.json();
-        setVendors(data);
-      } catch (err) {
-        if (err.name !== "AbortError") {
-          setError(err.message);
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLoading(false);
-        }
-      }
-    }
-
-    loadVendors();
-
-    return () => controller.abort();
-  }, [reloadKey]);
-
-  function reload() {
-    setReloadKey((key) => key + 1);
-  }
-
-  return { vendors, loading, error, reload };
+  const reload = () => setReloadKey((k) => k + 1)
+  return { vendors, loading, error, reload }
 }

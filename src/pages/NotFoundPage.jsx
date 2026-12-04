@@ -2,11 +2,10 @@ import { Link } from 'react-router'
 
 function NotFoundPage() {
   return (
-    <div className="card">
-      <h2>404: Page not found</h2>
-      <p className="muted">There is nothing at this address.</p>
-      <Link to="/">Go to the home page</Link>
-    </div>
+    <section>
+      <h2 className="section-title">Page not found</h2>
+      <p className="muted">That page does not exist. <Link to="/">Go to the home page</Link></p>
+    </section>
   )
 }
 

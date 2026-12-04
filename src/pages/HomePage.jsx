@@ -10,8 +10,8 @@ function HomePage() {
 
   return (
     <section>
-      <h2>Choose a vendor</h2>
-      <div className="grid">
+      <h2 className="section-title">Choose a vendor</h2>
+      <div className="vendor-grid">
         {vendors.map((vendor) => (
           <VendorCard key={vendor.id} vendor={vendor} />
         ))}
