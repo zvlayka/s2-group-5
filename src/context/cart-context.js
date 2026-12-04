@@ -1,3 +1,4 @@
-import { createContext } from "react";
+import { createContext } from 'react'
 
-export const CartContext = createContext(null);
+// The context object. Components read it through the useCart() hook.
+export const CartContext = createContext(null)
