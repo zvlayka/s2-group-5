@@ -1,16 +1,17 @@
-# React + Vite
+# CampusEats — s2-group-5
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+BICS 3301 Cross-Platform Software Development · Group project · Section 2 · Group 5
 
-Currently, two official plugins are available:
+## Live URL
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+(coming soon)
 
-## React Compiler
+## Members
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Matric | Role | Shop | Feature | Branch | Folder |
+|---|---|---|---|---|---|
+| 2418986 | Setup lead | Zulayka's Cafe (`2418986-zulaykas-cafe`) | Dietary tags and filter | `feature-dietary-tags` | `src/features/dietary-tags/` |
 
-## Expanding the ESLint configuration
+## Test accounts
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Test account emails are shared in the group chat. No passwords in this repo.
