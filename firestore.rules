@@ -41,5 +41,21 @@ service cloud.firestore {
     // ---------- Member feature rules go below this line ----------
     // Each block starts with: // Feature: <name> - owner <matric>
 
+    // Feature: Queue estimator - owner 2418986
+    // Everyone can see the waiting time. Only THIS shop's vendor can set it.
+    match /queue/{shopId} {
+      allow read: if true;
+      allow create, update: if signedIn()
+        && request.auth.uid == shopOwner(shopId)
+        && request.resource.data.shopId == shopId
+        && request.resource.data.prepMinutes is int
+        && request.resource.data.prepMinutes >= 1
+        && request.resource.data.prepMinutes <= 60
+        && request.resource.data.openOrders is int
+        && request.resource.data.openOrders >= 0
+        && request.resource.data.openOrders <= 100;
+      allow delete: if false;
+    }
+
   }
 }
