@@ -4,6 +4,7 @@ import MenuList from '../components/MenuList.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
 // Feature: Queue estimator - owner 2418986
 import QueueEstimator from '../features/queue-estimator/QueueEstimator.jsx'
+import RatingsSection from '../features/ratings/RatingsSection.jsx'
 
 // The :id part of /vendor/:id arrives through useParams().
 function VendorPage() {
@@ -29,7 +30,8 @@ function VendorPage() {
       <h2 className="section-title">{vendor.name}</h2>
       <p className="muted">{vendor.location} · {vendor.openHours}</p>
       <QueueEstimator shopId={vendor.id} />
-      <MenuList items={vendor.menu} />
+      <RatingsSection shopId={vendor.id} />
+      <MenuList items={vendor.menu} shopId={vendor.id} />
     </section>
   )
 }
