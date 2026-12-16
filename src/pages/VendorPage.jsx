@@ -4,12 +4,15 @@ import MenuList from '../components/MenuList.jsx'
 import { Loading, ErrorMessage } from '../components/Status.jsx'
 // Feature: Queue estimator - owner 2418986
 import QueueEstimator from '../features/queue-estimator/QueueEstimator.jsx'
+import { useIsShopOwner } from '../features/queue-estimator/useQueue.js'
+// Feature: promotions - owner 2410152
+import PromotionsSection from '../features/promotions/PromotionsSection.jsx'
 
 // The :id part of /vendor/:id arrives through useParams().
 function VendorPage() {
   const { id } = useParams()
   const { vendors, loading, error, reload } = useVendors()
-
+  const { isOwner } = useIsShopOwner(id)
   if (loading) return <Loading />
   if (error) return <ErrorMessage message={error} onRetry={reload} />
 
@@ -29,6 +32,7 @@ function VendorPage() {
       <h2 className="section-title">{vendor.name}</h2>
       <p className="muted">{vendor.location} · {vendor.openHours}</p>
       <QueueEstimator shopId={vendor.id} />
+      <PromotionsSection shopId={vendor.id} isOwner={isOwner} />
       <MenuList items={vendor.menu} />
     </section>
   )
