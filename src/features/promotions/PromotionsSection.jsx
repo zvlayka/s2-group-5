@@ -15,18 +15,22 @@ export default function PromotionsSection({ shopId, isOwner = false }) {
   const [error, setError] = useState("");
   const [title, setTitle] = useState("");
   const [code, setCode] = useState("");
-  const [discountPercent, setDiscountPercent] = useState("");
-  const [submitting, setSubmitting] = useState(false);
+  const [discountPercent, setDiscountPercent] = useState(10);
+  const [active, setActive] = useState(true);
 
   async function loadPromotions() {
-    if (!shopId) return;
+    if (!shopId) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setError("");
     try {
       const items = await getPromotionsByShop(shopId);
       setPromos(items);
     } catch (err) {
-      setError(err.message || "Failed to load promotions.");
+      console.error("Failed to load promotions:", err);
+      setError("Unable to load discounts right now.");
     } finally {
       setLoading(false);
     }
@@ -34,50 +38,65 @@ export default function PromotionsSection({ shopId, isOwner = false }) {
 
   useEffect(() => {
     loadPromotions();
-  }, [shopId]);
+  }, [shopId, isOwner]);
 
-  async function handleCreate(e) {
+  async function handleAddDiscount(e) {
     e.preventDefault();
-    if (!isOwner || !shopId) return;
-    setSubmitting(true);
-    setError("");
+    if (!isOwner || !shopId || !title.trim() || !code.trim()) return;
+
+    const clampedDiscount = Math.min(
+      100,
+      Math.max(1, Number(discountPercent) || 10)
+    );
+
     try {
-      await createPromotion(shopId, { title, code, discountPercent });
+      setError("");
+      await createPromotion(shopId, {
+        title: title.trim(),
+        code: code.trim().toUpperCase(),
+        discountPercent: clampedDiscount,
+        active,
+      });
       setTitle("");
       setCode("");
-      setDiscountPercent("");
+      setDiscountPercent(10);
+      setActive(true);
       await loadPromotions();
     } catch (err) {
-      setError(err.message || "Could not create promotion.");
-    } finally {
-      setSubmitting(false);
+      console.error("Failed to create discount:", err);
+      setError("Could not save discount. Make sure you own this shop.");
     }
   }
 
   async function handleToggle(promo) {
     if (!isOwner) return;
-    setError("");
     try {
+      setError("");
       await togglePromotionStatus(promo.id, promo.active);
       await loadPromotions();
     } catch (err) {
-      setError(err.message || "Could not update promotion status.");
+      console.error("Failed to update discount status:", err);
+      setError("Could not update discount status.");
     }
   }
 
   async function handleDelete(promoId) {
     if (!isOwner) return;
-    setError("");
     try {
+      setError("");
       await deletePromotion(promoId);
       await loadPromotions();
     } catch (err) {
-      setError(err.message || "Could not delete promotion.");
+      console.error("Failed to delete discount:", err);
+      setError("Could not delete discount.");
     }
   }
 
+  const visiblePromos = isOwner ? promos : promos.filter((p) => p.active);
+
   return (
     <section
+      className="promotions-section"
       style={{
         border: "1px solid #e2e8f0",
         borderRadius: "10px",
@@ -98,10 +117,10 @@ export default function PromotionsSection({ shopId, isOwner = false }) {
       >
         <div>
           <h3 style={{ margin: 0, fontSize: "17px", fontWeight: 600, color: "#0f172a" }}>
-            Promotions
+            Shop Discounts
           </h3>
           <p style={{ margin: "2px 0 0", fontSize: "13px", color: "#64748b" }}>
-            Current deals and discount codes for this shop
+            Available promo codes and percentage discounts
           </p>
         </div>
         <span
@@ -114,13 +133,13 @@ export default function PromotionsSection({ shopId, isOwner = false }) {
             fontWeight: 500,
           }}
         >
-          {promos.length} {promos.length === 1 ? "offer" : "offers"}
+          {visiblePromos.length} {visiblePromos.length === 1 ? "discount" : "discounts"}
         </span>
       </div>
 
       {error && (
-        <div
-          role="alert"
+        <p
+          className="error-text"
           style={{
             border: "1px solid #fecaca",
             backgroundColor: "#fef2f2",
@@ -128,16 +147,18 @@ export default function PromotionsSection({ shopId, isOwner = false }) {
             borderRadius: "8px",
             padding: "10px 12px",
             fontSize: "13px",
+            marginTop: 0,
             marginBottom: "14px",
           }}
         >
           {error}
-        </div>
+        </p>
       )}
 
       {isOwner && (
         <form
-          onSubmit={handleCreate}
+          onSubmit={handleAddDiscount}
+          className="discount-form"
           style={{
             border: "1px solid #e2e8f0",
             borderRadius: "8px",
@@ -145,68 +166,109 @@ export default function PromotionsSection({ shopId, isOwner = false }) {
             marginBottom: "16px",
             backgroundColor: "#f8fafc",
             display: "grid",
-            gap: "10px",
+            gap: "12px",
           }}
         >
           <div style={{ fontSize: "13px", fontWeight: 600, color: "#0f172a" }}>
-            New Promotion
+            Add Shop Discount
           </div>
+
           <div
             style={{
               display: "grid",
               gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
-              gap: "8px",
+              gap: "10px",
             }}
           >
-            <input
-              type="text"
-              placeholder="Title (e.g. Student Set)"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              required
-              style={{
-                padding: "8px 10px",
-                borderRadius: "6px",
-                border: "1px solid #cbd5e1",
-                backgroundColor: "#ffffff",
-                fontSize: "13px",
-              }}
-            />
-            <input
-              type="text"
-              placeholder="Code (e.g. SAVE15)"
-              value={code}
-              onChange={(e) => setCode(e.target.value)}
-              required
-              style={{
-                padding: "8px 10px",
-                borderRadius: "6px",
-                border: "1px solid #cbd5e1",
-                backgroundColor: "#ffffff",
-                fontSize: "13px",
-              }}
-            />
-            <input
-              type="number"
-              min="1"
-              max="100"
-              placeholder="Discount %"
-              value={discountPercent}
-              onChange={(e) => setDiscountPercent(e.target.value)}
-              required
-              style={{
-                padding: "8px 10px",
-                borderRadius: "6px",
-                border: "1px solid #cbd5e1",
-                backgroundColor: "#ffffff",
-                fontSize: "13px",
-              }}
-            />
+            <label style={{ display: "grid", gap: "4px", fontSize: "12px", fontWeight: 500, color: "#334155" }}>
+              Discount Label
+              <input
+                type="text"
+                placeholder="e.g., Lunch Combo Discount"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                required
+                style={{
+                  padding: "8px 10px",
+                  borderRadius: "6px",
+                  border: "1px solid #cbd5e1",
+                  backgroundColor: "#ffffff",
+                  fontSize: "13px",
+                  color: "#0f172a",
+                }}
+              />
+            </label>
+
+            <label style={{ display: "grid", gap: "4px", fontSize: "12px", fontWeight: 500, color: "#334155" }}>
+              Discount Code
+              <input
+                type="text"
+                placeholder="e.g., KAFE10"
+                value={code}
+                onChange={(e) => setCode(e.target.value.toUpperCase())}
+                required
+                style={{
+                  padding: "8px 10px",
+                  borderRadius: "6px",
+                  border: "1px solid #cbd5e1",
+                  backgroundColor: "#ffffff",
+                  fontSize: "13px",
+                  color: "#0f172a",
+                }}
+              />
+            </label>
+
+            <label style={{ display: "grid", gap: "4px", fontSize: "12px", fontWeight: 500, color: "#334155" }}>
+              Discount (%)
+              <input
+                type="number"
+                min="1"
+                max="100"
+                value={discountPercent}
+                onChange={(e) => setDiscountPercent(e.target.value)}
+                required
+                style={{
+                  padding: "8px 10px",
+                  borderRadius: "6px",
+                  border: "1px solid #cbd5e1",
+                  backgroundColor: "#ffffff",
+                  fontSize: "13px",
+                  color: "#0f172a",
+                }}
+              />
+            </label>
           </div>
-          <div style={{ display: "flex", justifyContent: "flex-end" }}>
+
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              flexWrap: "wrap",
+              gap: "10px",
+            }}
+          >
+            <label
+              className="discount-active-toggle"
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: "6px",
+                fontSize: "13px",
+                color: "#334155",
+                cursor: "pointer",
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={active}
+                onChange={(e) => setActive(e.target.checked)}
+              />
+              Active immediately
+            </label>
+
             <button
               type="submit"
-              disabled={submitting}
               style={{
                 padding: "8px 14px",
                 borderRadius: "6px",
@@ -215,19 +277,19 @@ export default function PromotionsSection({ shopId, isOwner = false }) {
                 color: "#ffffff",
                 fontSize: "13px",
                 fontWeight: 500,
-                cursor: submitting ? "not-allowed" : "pointer",
-                opacity: submitting ? 0.65 : 1,
+                cursor: "pointer",
               }}
             >
-              {submitting ? "Adding..." : "Add Promotion"}
+              Save Discount
             </button>
           </div>
         </form>
       )}
 
       {loading ? (
-        <div
+        <p
           style={{
+            margin: 0,
             border: "1px dashed #cbd5e1",
             borderRadius: "8px",
             padding: "16px",
@@ -236,11 +298,12 @@ export default function PromotionsSection({ shopId, isOwner = false }) {
             color: "#64748b",
           }}
         >
-          Loading promotions...
-        </div>
-      ) : promos.length === 0 ? (
-        <div
+          Loading discounts...
+        </p>
+      ) : visiblePromos.length === 0 ? (
+        <p
           style={{
+            margin: 0,
             border: "1px dashed #cbd5e1",
             borderRadius: "8px",
             padding: "16px",
@@ -249,12 +312,22 @@ export default function PromotionsSection({ shopId, isOwner = false }) {
             color: "#64748b",
           }}
         >
-          No promotions available for this shop yet.
-        </div>
+          {isOwner
+            ? "No discounts set up yet. Use the form above to add one."
+            : "No active discounts for this shop."}
+        </p>
       ) : (
-        <div style={{ display: "grid", gap: "10px" }}>
-          {promos.map((promo) => (
-            <div
+        <ul
+          style={{
+            listStyle: "none",
+            margin: 0,
+            padding: 0,
+            display: "grid",
+            gap: "10px",
+          }}
+        >
+          {visiblePromos.map((promo) => (
+            <li
               key={promo.id}
               style={{
                 border: "1px solid #e2e8f0",
@@ -270,22 +343,25 @@ export default function PromotionsSection({ shopId, isOwner = false }) {
             >
               <div style={{ display: "grid", gap: "4px" }}>
                 <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
-                  <span style={{ fontWeight: 600, fontSize: "14px", color: "#0f172a" }}>
+                  <strong style={{ fontSize: "14px", color: "#0f172a" }}>
                     {promo.title}
-                  </span>
-                  <span
-                    style={{
-                      fontSize: "11px",
-                      fontWeight: 600,
-                      borderRadius: "999px",
-                      padding: "2px 8px",
-                      backgroundColor: promo.active ? "#dcfce7" : "#e2e8f0",
-                      color: promo.active ? "#166534" : "#475569",
-                    }}
-                  >
-                    {promo.active ? "Active" : "Inactive"}
-                  </span>
+                  </strong>
+                  {isOwner && (
+                    <span
+                      style={{
+                        fontSize: "11px",
+                        fontWeight: 600,
+                        borderRadius: "999px",
+                        padding: "2px 8px",
+                        backgroundColor: promo.active ? "#dcfce7" : "#e2e8f0",
+                        color: promo.active ? "#166534" : "#475569",
+                      }}
+                    >
+                      {promo.active ? "Active" : "Inactive"}
+                    </span>
+                  )}
                 </div>
+
                 <div style={{ fontSize: "13px", color: "#475569" }}>
                   Code:{" "}
                   <code
@@ -299,7 +375,7 @@ export default function PromotionsSection({ shopId, isOwner = false }) {
                   >
                     {promo.code}
                   </code>{" "}
-                  · <strong>{promo.discountPercent}% off</strong>
+                  ({promo.discountPercent}% off)
                 </div>
               </div>
 
@@ -319,7 +395,7 @@ export default function PromotionsSection({ shopId, isOwner = false }) {
                       cursor: "pointer",
                     }}
                   >
-                    {promo.active ? "Disable" : "Enable"}
+                    {promo.active ? "Deactivate" : "Activate"}
                   </button>
                   <button
                     type="button"
@@ -339,9 +415,9 @@ export default function PromotionsSection({ shopId, isOwner = false }) {
                   </button>
                 </div>
               )}
-            </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </section>
   );

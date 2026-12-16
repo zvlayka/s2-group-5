@@ -7,6 +7,7 @@ import QueueEstimator from '../features/queue-estimator/QueueEstimator.jsx'
 import { useIsShopOwner } from '../features/queue-estimator/useQueue.js'
 // Feature: promotions - owner 2410152
 import PromotionsSection from '../features/promotions/PromotionsSection.jsx'
+import RatingsSection from '../features/ratings/RatingsSection.jsx'
 
 // The :id part of /vendor/:id arrives through useParams().
 function VendorPage() {
@@ -34,6 +35,7 @@ function VendorPage() {
       <QueueEstimator shopId={vendor.id} />
       <PromotionsSection shopId={vendor.id} isOwner={isOwner} />
       <MenuList items={vendor.menu} />
+      <RatingsSection shopId={vendor.id} />
     </section>
   )
 }

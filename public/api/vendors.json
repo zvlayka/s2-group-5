@@ -48,5 +48,33 @@
       { "id": "2410152-hani-7", "name": "Roti Canai Kosong", "description": "Flaky flatbread served with dhal and sambal", "price": 1.5, "category": "Breakfast", "available": true },
       { "id": "2410152-hani-8", "name": "Roti Telur", "description": "Flatbread stuffed with egg and onions", "price": 3.0, "category": "Breakfast", "available": true }
     ]
+  },
+  {
+    "id": "2417642-kim's-cafe",
+    "name": "Kim's Cafe",
+    "location": "Student Mall, IIUM Gombak",
+    "openHours": "10:00 am - 12:00 pm",
+    "isOpen": true,
+    "menu": [
+      { "id": "2417642-m1", "name": "Latte", "description": "Espresso shot with milk", "price": 5.0, "category": "Drinks", "popular": true, "available": true },
+      { "id": "2417642-m2", "name": "Americano", "description": "Espresso shot with plain water", "price": 4.5, "category": "Drinks", "popular": true, "available": true },
+      { "id": "2417642-m3", "name": "Espresso Shot", "description": "Freshly brewed espresso shot", "price": 3.0, "category": "Drinks", "popular": false, "available": true },
+      { "id": "2417642-m4", "name": "Cranberry Juice",  "description": "Organic and sugar free juice", "price": 4.0, "category": "Drinks", "popular": false, "available": true },
+      { "id": "2417642-m5", "name": "Rose Bud Tea", "description": "Sugar free tea", "price": 4.0, "category": "Drinks", "popular": true, "available": true },
+      { "id": "2417642-m6", "name": "Earl Grey Tea", "description": "Sugar free tea", "price": 4.0, "category": "Drinks", "popular": true, "available": true },
+      { "id": "2417642-m7", "name": "Streaky Beef Bagel", "description": "Bagel filled with hot streaky beef", "price": 13.0, "category": "Main Course", "popular": true, "available": true },
+      { "id": "2417642-m8", "name": "Aloha Chicken Bagel", "description": "Bagel filled with chicken and pineapple", "price": 12.0, "category": "Main Course", "popular": true, "available": true },
+      { "id": "2417642-m9", "name": "Tuna Melt Bagel", "description": "Bagel filled with tuna and cheese", "price": 10.0, "category": "Main Course", "popular": false, "available": true },
+      { "id": "2417642-m10", "name": "Honey Bee Bagel", "description": "Bagel with sweet honey flavoured filling", "price": 9.0, "category": "Main Course", "popular": true, "available": true },
+      { "id": "2417642-m11", "name": "Onion Rings", "description": "Crispy and goldfen fried onion rings", "price": 5.0, "category": "Snacks", "popular": true, "available": true },
+      { "id": "2417642-m12", "name": "Taco Salad", "description": "Fresh salad with savoury taco flavored", "price": 6.0, "category": "Snacks", "popular": true, "available": true },
+      { "id": "2417642-m13", "name": "Caesar Salad", "description": "Fresh salad with creamy caesar dressing", "price": 7.0, "category": "Snacks", "popular": false, "available": true },
+      { "id": "2417642-m14", "name": "Cinnamon Rolls", "description": "Soft rolls with sweet cinnamon filling", "price": 3.5, "category": "Desserts", "popular": true, "available": true },
+      { "id": "2417642-m15", "name": "Caramelized Banana Bread", "description": "Moist and sweet banana bread", "price": 3.0, "category": "Desserts", "popular": false, "available": true },
+      { "id": "2417642-m16", "name": "Butter Mochi", "description": "Chewy mochi with a buttery taste", "price": 2.0, "category": "Desserts", "popular": false, "available": true },
+      { "id": "2417642-m17", "name": "Cheese Cake", "description": "Creamy cheesecake with a buttery crust", "price": 5.0, "category": "Desserts", "popular": false, "available": true },
+      { "id": "2417642-m18", "name": "Gelato", "description": "Creamy Italian-style ice cream", "price": 4.0, "category": "Desserts", "popular": false, "available": true }
+
+    ]
   }
 ] 

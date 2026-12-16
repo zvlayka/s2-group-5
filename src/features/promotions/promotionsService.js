@@ -43,7 +43,7 @@ export async function createPromotion(shopId, promoData) {
     title: promoData.title.trim(),
     code: normalizedCode,
     discountPercent: Number(promoData.discountPercent),
-    active: true,
+    active: promoData.active !== false,
     createdAt: serverTimestamp(),
   });
 }
