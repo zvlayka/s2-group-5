@@ -2,7 +2,6 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // ---------- Group helpers (Setup lead 2418986) ----------
     function signedIn() {
       return request.auth != null;
     }
@@ -10,12 +9,11 @@ service cloud.firestore {
       return signedIn()
         && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
-    // Owner uid of a shop. Use this in your feature rule, never your own uid.
+  
     function shopOwner(shopId) {
       return get(/databases/$(database)/documents/vendors/$(shopId)).data.ownerUid;
     }
 
-    // ---------- Users and roles ----------
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
       allow create: if signedIn() && request.auth.uid == uid
@@ -23,7 +21,6 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
-    // ---------- Shops (vendors) ----------
     match /vendors/{shopId} {
       allow read: if true;
       allow create, delete: if isAdmin();
@@ -38,11 +35,7 @@ service cloud.firestore {
       }
     }
 
-    // ---------- Member feature rules go below this line ----------
-    // Each block starts with: // Feature: <name> - owner <matric>
-
     // Feature: Queue estimator - owner 2418986
-    // Everyone can see the waiting time. Only THIS shop's vendor can set it.
     match /queue/{shopId} {
       allow read: if true;
       allow create, update: if signedIn()
@@ -55,6 +48,7 @@ service cloud.firestore {
         && request.resource.data.openOrders >= 0
         && request.resource.data.openOrders <= 100;
       allow delete: if false;
+    }
 
     // Feature: Promotions - owner 2410152
     match /promotions/{promoId} {
@@ -66,12 +60,6 @@ service cloud.firestore {
         && request.resource.data.shopId == resource.data.shopId;
       allow delete: if signedIn()
         && request.auth.uid == shopOwner(resource.data.shopId);
-    }
-}
-    }
-
-}
-
     }
 
   }
