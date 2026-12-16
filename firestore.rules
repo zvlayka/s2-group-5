@@ -55,6 +55,17 @@ service cloud.firestore {
         && request.resource.data.openOrders >= 0
         && request.resource.data.openOrders <= 100;
       allow delete: if false;
+
+    // ── Feature: Promotions · owner 2410152 ──
+    match /promotions/{promoId} {
+      allow read: if request.auth != null;
+      allow create: if shopOwner(request.resource.data.shopId);
+      allow update, delete: if shopOwner(resource.data.shopId);
+}
+    }
+
+}
+
     }
 
   }
